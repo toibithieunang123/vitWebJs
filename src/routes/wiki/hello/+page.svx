@@ -1,0 +1,122 @@
+<script>
+	import { onMount } from "svelte";
+
+	let data = null; // This will hold the fetched wiki data
+
+	async function fetchWiki() {
+		try {
+			const res = await fetch("/api/wiki", {
+				method: "POST",
+				body: JSON.stringify({ command: "get_items", args: {} }),
+				headers: {
+					"Content-Type": "application/json"
+				}
+			});
+
+			const json = await res.json();
+			data = json; // Store fetched data
+		} catch (error) {
+			console.error("Failed to fetch wiki data:", error);
+		}
+	}
+
+	onMount(fetchWiki);
+</script>
+
+<div class="wiki">
+	<h1>Convit Wiki</h1>
+	<p><strong>So if you can see this, then ur cool!</strong><br>
+	It is for dev or contributors</p>
+
+	<ul>
+		<li>.svx file is just a hybrid of HTML, CSS and markdown.</li>
+		<li>You don't need to add head/body tags.</li>
+		<li>You can run almost any HTML tag and style here.</li>
+	</ul>
+
+	<hr />
+
+	<h2>Static Content Example</h2>
+	<p>This is a paragraph</p>
+	<a href="/">This is an <code>&lt;a&gt;</code> tag</a>
+
+	<div>
+		<img src="https://vpt-en.b-cdn.net/wp-content/uploads/d/47/Duck-Leader.jpg.webp" alt="Ducks" width="300">
+	</div>
+
+	<ul>
+		<li>Duck is cool</li>
+		<li>Duck is best</li>
+		<li>Duck isn't Indian (no offense)</li>
+	</ul>
+
+	<h2>Items Table</h2>
+
+	{#if data}
+		<table>
+			<thead>
+				<tr>
+					<th>ID</th>
+					<th>Icon</th>
+					<th>Name</th>
+					<th>Description</th>
+					<th>Effects</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each data.result as item}
+					<tr>
+						<td>{item.id}</td>
+						<td class="icon">{item.icon}</td>
+						<td>{item.name}</td>
+						<td>{item.description}</td>
+						<td>
+							{#if item.effects.length > 0}
+								<ul class="effects">
+									{#each item.effects as effect}
+										<li><strong>{effect.name}</strong>: {effect.value}</li>
+									{/each}
+								</ul>
+							{:else}
+								<em>No effects</em>
+							{/if}
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	{:else}
+		<p>Loading items...</p>
+	{/if}
+</div>
+
+<style>
+	.wiki {
+		margin-left: 10%;
+		margin-right: 10%;
+		font-family: sans-serif;
+	}
+
+	th, td {
+		border: 1px solid #444;
+		padding: 8px 12px;
+		text-align: left;
+		vertical-align: top;
+	}
+
+	table {
+		
+		border-radius: 6px;
+		
+		margin-top: 1rem;
+		width: 100%;
+	}
+
+	
+
+	.effects {
+		margin: 0;
+		padding-left: 1rem;
+		list-style: disc;
+	}
+</style>
